@@ -1,0 +1,8 @@
+THREATX synthetic sample
+
+Hello Demo Member,
+
+Please review the fictional account notice at
+https://account-review.example.net/verify.
+
+This message was written to exercise document parsing and URL extraction.

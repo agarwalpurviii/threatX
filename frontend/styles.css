@@ -1,0 +1,8 @@
+[data-testid="stMainBlockContainer"] {
+    max-width: 48rem;
+    padding-top: 3rem;
+}
+
+h1 {
+    letter-spacing: 0.03em;
+}
