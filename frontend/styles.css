@@ -1,8 +1,148 @@
-[data-testid="stMainBlockContainer"] {
-    max-width: 48rem;
-    padding-top: 3rem;
+
+/* =================================
+   CYBERGUARD - MAIN THEME
+================================= */
+
+/* Main application background */
+
+.stApp {
+    background-color: #0B1120;
+    color: #E2E8F0;
+    font-family: Arial, sans-serif;
 }
 
-h1 {
-    letter-spacing: 0.03em;
+/* Main content area */
+
+[data-testid="stAppViewContainer"] {
+    background-color: #0B1120;
+}
+
+/* Sidebar design */
+
+[data-testid="stSidebar"] {
+    background-color: #111C32;
+    border-right: 1px solid #263653;
+}
+
+/* Main headings */
+
+h1, h2, h3 {
+    color: #F8FAFC !important;
+    font-weight: 700;
+}
+
+/* Normal paragraphs */
+
+p, label, li {
+    color: #CBD5E1;
+}
+
+/* Horizontal divider */
+
+hr {
+    border-color: #263653;
+}
+
+/* Metric cards */
+
+[data-testid="stMetric"] {
+    background-color: #111C32;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #263653;
+}
+
+/* Buttons */
+
+.stButton > button {
+    background-color: #2563EB;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+}
+
+/* Button hover effect */
+
+.stButton > button:hover {
+    background-color: #1D4ED8;
+    color: white;
+    border: 1px solid #38BDF8;
+}
+
+/* File uploader */
+
+[data-testid="stFileUploader"] {
+    background-color: #111C32;
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px dashed #2563EB;
+}
+
+/* Text input and text area */
+
+.stTextInput input,
+.stTextArea textarea {
+    background-color: #111C32;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+}
+
+/* Success messages */
+
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* Expandable sections */
+
+[data-testid="stExpander"] {
+    background-color: #111C32;
+    border: 1px solid #263653;
+    border-radius: 10px;
+}
+
+/* CUSTOM DASHBOARD CARDS */
+
+.custom-card {
+    background-color: #111C32;
+    border: 1px solid #263653;
+    border-radius: 15px;
+    padding: 22px;
+    min-height: 145px;
+    transition: 0.3s ease;
+}
+
+/* Card hover effect */
+
+.custom-card:hover {
+    border-color: #38BDF8;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.15);
+}
+
+/* Card heading */
+
+.card-heading {
+    color: #94A3B8;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+/* Card value */
+
+.card-value {
+    color: #F8FAFC;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+/* Card description */
+
+.card-description {
+    color: #38BDF8;
+    font-size: 12px;
 }
