@@ -1,28 +1,54 @@
+
 from pathlib import Path
 import streamlit as st
 
-# Load custom CSS
-# 1. Website configuration
+# =========================================================
+# 1. PAGE CONFIGURATION
+# =========================================================
+
 st.set_page_config(
     page_title="CyberGuard",
     page_icon="🛡️",
     layout="wide"
 )
-def load_css():
 
+# Demo values - replace with actual ML model outputs later
+RISK_SCORE = 82
+THREAT_LEVEL = "High"
+INDICATORS = 12
+
+
+# =========================================================
+# 2. LOAD CUSTOM CSS
+# =========================================================
+
+def load_css():
     css_file = Path(__file__).parent / "styles.css"
 
-    with open(css_file, encoding="utf-8") as f:
+    if css_file.exists():
+        try:
+            css_content = css_file.read_text(encoding="utf-8")
 
-        st.markdown(
-            f"<style>{f.read()}</style>",
-            unsafe_allow_html=True
-        )
+            st.markdown(
+                f"<style>{css_content}</style>",
+                unsafe_allow_html=True
+            )
+
+        except OSError as error:
+            st.warning(f"Could not load CSS: {error}")
+
+    else:
+        st.warning("styles.css file not found.")
+
 
 load_css()
 
-# 2. Website navigation
-st.sidebar.title("🛡️ CyberGuard")
+
+# =========================================================
+# 3. SIDEBAR NAVIGATION
+# =========================================================
+
+st.sidebar.title("CyberGuard")
 st.sidebar.write("Navigation")
 
 page = st.sidebar.radio(
@@ -36,7 +62,11 @@ page = st.sidebar.radio(
     ]
 )
 
-# 3. Home page
+
+# =========================================================
+# 4. HOME PAGE
+# =========================================================
+
 if page == "Home":
 
     st.title("🛡️ Cyber Threat Analysis Platform")
@@ -60,82 +90,85 @@ if page == "Home":
 
     st.header("Our Features")
 
-    
-# Custom Dashboard Cards
+    # Dashboard Cards
 
-col1, col2, col3 = st.columns(3)
+    col1, col2, col3 = st.columns(3)
 
-with col1:
+    with col1:
 
-    st.markdown(
-        f"""
-        <div class="custom-card">
-            <div class="card-heading">
-                📊 Risk Score
+        st.markdown(
+            f"""
+            <div class="custom-card">
+                <div class="card-heading">
+                     Risk Score
+                </div>
+
+                <div class="card-value">
+                    {RISK_SCORE}/100
+                </div>
+
+                <div class="card-description">
+                    Overall risk assessment
+                </div>
             </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-            <div class="card-value">
-                {risk_score}/100
-            </div>
+    with col2:
 
-            <div class="card-description">
-                Overall risk assessment
+        st.markdown(
+            f"""
+            <div class="custom-card">
+                <div class="card-heading">
+                    Threat Level
+                </div>
+
+                <div class="card-value">
+                    {THREAT_LEVEL}
+                </div>
+
+                <div class="card-description">
+                    Predicted classification
+                </div>
             </div>
-        </div>
-        """,
-        unsafe_allow_html=True
+            """,
+            unsafe_allow_html=True
+        )
+
+    with col3:
+
+        st.markdown(
+            f"""
+            <div class="custom-card">
+                <div class="card-heading">
+                    Threat Indicators
+                </div>
+
+                <div class="card-value">
+                    {INDICATORS}
+                </div>
+
+                <div class="card-description">
+                    Detected indicators
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    st.caption(
+        "Note: These are sample values, not actual model predictions."
     )
 
-with col2:
 
-    st.markdown(
-        f"""
-        <div class="custom-card">
-            <div class="card-heading">
-                🛡️ Threat Level
-            </div>
+# =========================================================
+# 5. UPLOAD DOCUMENT PAGE
+# =========================================================
 
-            <div class="card-value">
-                {threat_level}
-            </div>
+elif page == "Upload Document":
 
-            <div class="card-description">
-                Predicted classification
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-with col3:
-
-    st.markdown(
-        f"""
-        <div class="custom-card">
-            <div class="card-heading">
-                🔍 Threat Indicators
-            </div>
-
-            <div class="card-value">
-                {indicators}
-            </div>
-
-            <div class="card-description">
-                Detected indicators
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-
-
-# 4. Upload page
-
-# Upload Document Page
-    elif page == "Upload Document":
-
-    st.title("📁 Upload Your Document")
+    st.title("Upload Your Document")
 
     st.write(
         "Upload a cybersecurity document "
@@ -144,33 +177,31 @@ with col3:
 
     st.divider()
 
-    # Instructions
     st.subheader("Select Your Document")
 
-    st.write(
-        "Supported formats: PDF and TXT"
-    )
+    st.write("Supported formats: PDF and TXT")
 
     st.caption("Maximum file size: 10 MB")
 
     # File uploader
+
     uploaded_file = st.file_uploader(
         "Choose your document",
         type=["pdf", "txt"],
         key="cyber_document"
     )
 
-    # Check whether a file is uploaded
     if uploaded_file is not None:
 
-        # File size validation
         max_size = 10 * 1024 * 1024
+
+        # File size validation
 
         if uploaded_file.size > max_size:
 
             st.error(
                 "File is too large! Please upload "
-                "a file smaller than 10 MB."
+                "a file smaller than or equal to 10 MB."
             )
 
         else:
@@ -179,63 +210,95 @@ with col3:
 
             st.divider()
 
-            # Display file information
+            # File information
+
             st.subheader("Uploaded Document Details")
 
             col1, col2 = st.columns(2)
 
             with col1:
+
                 st.write("**File Name:**")
+
                 st.write(uploaded_file.name)
 
             with col2:
+
                 st.write("**File Size:**")
+
                 st.write(
                     f"{uploaded_file.size / 1024:.2f} KB"
                 )
 
-            st.write("**File Type:**", uploaded_file.type)
+            st.write(
+                "**File Type:**",
+                uploaded_file.type or "Unknown"
+            )
 
             st.divider()
 
-            # Preview TXT files
+            # TXT Preview
+
             if uploaded_file.name.lower().endswith(".txt"):
 
                 st.subheader("Document Preview")
 
-                text = uploaded_file.getvalue().decode(
+                text_content = uploaded_file.getvalue().decode(
                     "utf-8",
                     errors="replace"
                 )
 
                 st.text_area(
                     "File Content",
-                    text,
+                    text_content,
                     height=200,
                     disabled=True
                 )
 
-            # Analyse button
+            # PDF Information
+
+            elif uploaded_file.name.lower().endswith(".pdf"):
+
+                st.info(
+                    "PDF uploaded successfully. "
+                    "Text extraction will be handled "
+                    "by the backend."
+                )
+
             st.divider()
 
+            # Analyse button
+
             if st.button(
-                "🔍 Analyse Document",
+                "Analyse Document",
                 type="primary",
                 use_container_width=True
             ):
+
+                st.session_state["uploaded_document_name"] = (
+                    uploaded_file.name
+                )
+
+                st.session_state["analysis_requested"] = True
 
                 st.success(
                     "Document is ready to be sent "
                     "to the backend for processing!"
                 )
 
+                st.info(
+                    "Actual document analysis will begin "
+                    "after backend integration."
+                )
 
-# 5. Threat analysis page
 
-# Threat Analysis Page
+# =========================================================
+# 6. THREAT ANALYSIS PAGE
+# =========================================================
+
 elif page == "Threat Analysis":
 
-    st.title("🔍 Threat Analysis Dashboard")
+    st.title("Threat Analysis Dashboard")
 
     st.write(
         "View the cybersecurity analysis results "
@@ -245,31 +308,33 @@ elif page == "Threat Analysis":
     st.divider()
 
     # Demo data
-    # These values will later come from the ML model
 
-    risk_score = 82
-    threat_level = "High"
-    indicators = 12
+    risk_score = RISK_SCORE
+    threat_level = THREAT_LEVEL
+    indicators = INDICATORS
 
-    # Section 1: Summary cards
+    # Section 1: Summary Cards
 
     st.subheader("Analysis Summary")
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
+
         st.metric(
             label="Risk Score",
             value=f"{risk_score}/100"
         )
 
     with col2:
+
         st.metric(
             label="Threat Level",
             value=threat_level
         )
 
     with col3:
+
         st.metric(
             label="Threat Indicators",
             value=indicators
@@ -277,13 +342,15 @@ elif page == "Threat Analysis":
 
     st.divider()
 
-    # Section 2: Risk assessment
+    # Section 2: Risk Assessment
 
     st.subheader("Risk Assessment")
 
     st.write("Overall Risk Score")
 
-    st.progress(risk_score)
+    # Progress value must be between 0 and 1
+
+    st.progress(risk_score / 100)
 
     st.warning(
         "High Risk: This is an illustrative "
@@ -292,7 +359,7 @@ elif page == "Threat Analysis":
 
     st.divider()
 
-    # Section 3: Threat distribution
+    # Section 3: Threat Distribution
 
     st.subheader("Threat Indicator Distribution")
 
@@ -302,6 +369,7 @@ elif page == "Threat Analysis":
             "Unusual Access",
             "Other Indicators"
         ],
+
         "Count": [5, 4, 3]
     }
 
@@ -313,7 +381,7 @@ elif page == "Threat Analysis":
 
     st.divider()
 
-    # Section 4: AI explanation
+    # Section 4: AI Explanation
 
     st.subheader("AI Analysis Summary")
 
@@ -331,7 +399,7 @@ elif page == "Threat Analysis":
 
     st.divider()
 
-    # Section 5: Final status
+    # Section 5: Final Status
 
     st.subheader("Analysis Status")
 
@@ -343,14 +411,13 @@ elif page == "Threat Analysis":
     )
 
 
-
-# 6. Verification page
-
-# Verification and Explainable AI Page
+# =========================================================
+# 7. VERIFICATION & EXPLAINABLE AI PAGE
+# =========================================================
 
 elif page == "Verification & XAI":
 
-    st.title("🛡️ Verification & Explainable AI")
+    st.title("Verification & Explainable AI")
 
     st.write(
         "Understand how the model makes predictions "
@@ -359,7 +426,7 @@ elif page == "Verification & XAI":
 
     st.divider()
 
-    # Section 1: Model verification
+    # Section 1: Model Verification
 
     st.header("Model Verification")
 
@@ -385,7 +452,7 @@ elif page == "Verification & XAI":
 
     st.divider()
 
-    # Section 2: Prediction details
+    # Section 2: Prediction Details
 
     st.header("Prediction Details")
 
@@ -400,7 +467,7 @@ elif page == "Verification & XAI":
 
     st.divider()
 
-    # Section 3: Feature importance
+    # Section 3: Feature Importance
 
     st.header("Explainable AI - Feature Importance")
 
@@ -436,7 +503,7 @@ elif page == "Verification & XAI":
 
     st.divider()
 
-    # Section 4: AI explanation
+    # Section 4: AI Explanation
 
     st.header("AI-Generated Explanation")
 
@@ -457,7 +524,7 @@ elif page == "Verification & XAI":
 
     st.divider()
 
-    # Section 5: Self verification
+    # Section 5: Self Verification
 
     st.header("Self-Verification Results")
 
@@ -475,14 +542,13 @@ elif page == "Verification & XAI":
     )
 
 
-
-# 7. About page
-
-# About Page
+# =========================================================
+# 8. ABOUT PAGE
+# =========================================================
 
 elif page == "About":
 
-    st.title("🛡️ About CyberGuard")
+    st.title("About CyberGuard")
 
     st.subheader(
         "AI-Powered Cyber Threat Analysis Platform"
@@ -497,7 +563,7 @@ elif page == "About":
 
     st.divider()
 
-    # Project overview
+    # Project Overview
 
     st.header("Who We Are")
 
@@ -519,24 +585,24 @@ elif page == "About":
     with col1:
 
         st.info(
-            "🔍 Threat Detection\n\n"
+            " Threat Detection\n\n"
             "Identify potential cybersecurity threats."
         )
 
         st.info(
-            "🧠 AI Analysis\n\n"
+            " AI Analysis\n\n"
             "Generate meaningful explanations using AI."
         )
 
     with col2:
 
         st.info(
-            "🛡️ Verification\n\n"
+            "Verification\n\n"
             "Evaluate the consistency of analysis results."
         )
 
         st.info(
-            "📊 Visualisation\n\n"
+            "Visualisation\n\n"
             "Display results through dashboards and charts."
         )
 
@@ -578,7 +644,7 @@ elif page == "About":
 
     st.divider()
 
-    # Working process
+    # Working Process
 
     st.header("How Our System Works")
 
@@ -605,4 +671,3 @@ elif page == "About":
     st.caption(
         "Developed as a Software Engineering Project."
     )
-    
