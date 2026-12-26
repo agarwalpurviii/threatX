@@ -1,148 +1,378 @@
 
-/* =================================
-   CYBERGUARD - MAIN THEME
-================================= */
+/* ==========================================
+   THREATX - COMPLETE LIGHT THEME
+========================================== */
 
-/* Main application background */
-
-.stApp {
-    background-color: #0B1120;
-    color: #E2E8F0;
-    font-family: Arial, sans-serif;
+/* GLOBAL BACKGROUND */
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {
+    background: #F5F5F0 !important;
+    color: #343C37 !important;
+    font-family: Arial, sans-serif !important;
 }
 
-/* Main content area */
-
-[data-testid="stAppViewContainer"] {
-    background-color: #0B1120;
+/* MAIN CONTENT */
+[data-testid="stMainBlockContainer"] {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
 }
 
-/* Sidebar design */
+/* ==========================================
+   SIDEBAR
+========================================== */
 
 [data-testid="stSidebar"] {
-    background-color: #111C32;
-    border-right: 1px solid #263653;
+    background: #ECEEE8 !important;
+    border-right: 1px solid #E1E3DC !important;
 }
 
-/* Main headings */
-
-h1, h2, h3 {
-    color: #F8FAFC !important;
-    font-weight: 700;
+[data-testid="stSidebar"] * {
+    color: #26332D !important;
+    font-family: Arial, sans-serif !important;
 }
 
-/* Normal paragraphs */
+/* ==========================================
+   HEADINGS AND TEXT
+========================================== */
 
-p, label, li {
-    color: #CBD5E1;
+h1, h2, h3, h4, h5, h6 {
+    color: #26332D !important;
+    font-family: Arial, sans-serif !important;
+    font-weight: 600 !important;
 }
 
-/* Horizontal divider */
-
-hr {
-    border-color: #263653;
+p, li, label {
+    color: #343C37 !important;
+    font-family: Arial, sans-serif !important;
 }
 
-/* Metric cards */
-
-[data-testid="stMetric"] {
-    background-color: #111C32;
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid #263653;
+[data-testid="stMarkdownContainer"],
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] span,
+[data-testid="stMarkdownContainer"] li {
+    color: #343C37 !important;
 }
 
-/* Buttons */
-
-.stButton > button {
-    background-color: #2563EB;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-weight: 600;
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] * {
+    color: #737B76 !important;
 }
 
-/* Button hover effect */
+/* ==========================================
+   ALL STREAMLIT ALERT BOXES
+   FIXES THREAT ANALYSIS, VERIFICATION & ABOUT
+========================================== */
 
-.stButton > button:hover {
-    background-color: #1D4ED8;
-    color: white;
-    border: 1px solid #38BDF8;
+/* Main alert containers */
+[data-testid="stAlert"],
+div[data-baseweb="notification"],
+.stAlert {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #26332D !important;
+    border: 1px solid #DCE2DA !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
 }
 
-/* File uploader */
+/* All text inside alert boxes */
+[data-testid="stAlert"] *,
+div[data-baseweb="notification"] *,
+.stAlert * {
+    color: #26332D !important;
+    font-family: Arial, sans-serif !important;
+}
+
+/* Alert paragraphs */
+[data-testid="stAlert"] p,
+div[data-baseweb="notification"] p {
+    color: #343C37 !important;
+}
+
+/* Alert icons */
+[data-testid="stAlert"] svg,
+div[data-baseweb="notification"] svg {
+    color: #557568 !important;
+    fill: none !important;
+}
+
+/* ==========================================
+   INFO BOXES
+========================================== */
+
+[data-testid="stAlert"][data-testid],
+.stAlert {
+    background-color: #FFFFFF !important;
+}
+
+/* ==========================================
+   WARNING BOXES
+========================================== */
+
+[data-testid="stAlert"] {
+    --alert-background-color: #FFFFFF;
+}
+
+/* ==========================================
+   SUCCESS AND ERROR MESSAGES
+========================================== */
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span {
+    color: #26332D !important;
+}
+
+/* ==========================================
+   CUSTOM DASHBOARD AND OBJECTIVE CARDS
+========================================== */
+
+.custom-card {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #26332D !important;
+    border: 1px solid #E1E3DC !important;
+    border-radius: 10px !important;
+    padding: 1.2rem !important;
+    margin-bottom: 1rem !important;
+    box-shadow: none !important;
+}
+
+.custom-card *,
+.custom-card h1,
+.custom-card h2,
+.custom-card h3,
+.custom-card h4,
+.custom-card p,
+.custom-card span,
+.custom-card div {
+    color: #26332D !important;
+    font-family: Arial, sans-serif !important;
+}
+
+.card-heading {
+    color: #26332D !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+}
+
+.card-value {
+    color: #557568 !important;
+    font-size: 1.8rem !important;
+    font-weight: 700 !important;
+}
+
+.card-description {
+    color: #737B76 !important;
+    font-size: 0.9rem !important;
+}
+
+/* ==========================================
+   FILE UPLOADER
+========================================== */
 
 [data-testid="stFileUploader"] {
-    background-color: #111C32;
-    border-radius: 12px;
-    padding: 15px;
-    border: 1px dashed #2563EB;
+    background: transparent !important;
 }
 
-/* Text input and text area */
+[data-testid="stFileUploaderDropzone"] {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border: 1px dashed #C8CEC8 !important;
+    border-radius: 10px !important;
+    padding: 1rem !important;
+}
+
+[data-testid="stFileUploaderDropzone"] * {
+    color: #26332D !important;
+}
+
+[data-testid="stFileUploaderDropzone"] button {
+    background: #E9EEE9 !important;
+    color: #26332D !important;
+    border: 1px solid #C8CEC8 !important;
+    border-radius: 7px !important;
+}
+
+[data-testid="stFileUploaderDropzone"] button:hover {
+    background: #DCE5DD !important;
+    color: #26332D !important;
+}
+
+[data-testid="stFileUploader"] section {
+    background: #FFFFFF !important;
+    color: #26332D !important;
+}
+
+[data-testid="stFileUploader"] section * {
+    color: #26332D !important;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.stButton > button,
+.stDownloadButton > button {
+    background: #557568 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #557568 !important;
+    border-radius: 7px !important;
+    padding: 0.55rem 1.2rem !important;
+    font-family: Arial, sans-serif !important;
+    font-weight: 500 !important;
+}
+
+.stButton > button *,
+.stDownloadButton > button * {
+    color: #FFFFFF !important;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background: #405F53 !important;
+    border-color: #405F53 !important;
+}
+
+/* ==========================================
+   TEXT INPUTS AND TEXT AREAS
+========================================== */
 
 .stTextInput input,
 .stTextArea textarea {
-    background-color: #111C32;
-    color: #E2E8F0;
-    border: 1px solid #334155;
-    border-radius: 8px;
+    background: #FFFFFF !important;
+    color: #26332D !important;
+    border: 1px solid #D5DAD3 !important;
+    border-radius: 7px !important;
+    font-family: Arial, sans-serif !important;
 }
 
-/* Success messages */
-
-[data-testid="stAlert"] {
-    border-radius: 10px;
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: #929991 !important;
 }
 
-/* Expandable sections */
+.stTextInput label,
+.stTextArea label {
+    color: #343C37 !important;
+}
+
+/* ==========================================
+   SELECT BOXES
+========================================== */
+
+[data-testid="stSelectbox"] label {
+    color: #343C37 !important;
+}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] {
+    background: #FFFFFF !important;
+}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] * {
+    color: #26332D !important;
+}
+
+/* ==========================================
+   METRICS
+========================================== */
+
+[data-testid="stMetric"] {
+    background: #FFFFFF !important;
+    border: 1px solid #E1E3DC !important;
+    border-radius: 10px !important;
+    padding: 1rem !important;
+}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] * {
+    color: #737B76 !important;
+}
+
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] * {
+    color: #26332D !important;
+}
+
+/* ==========================================
+   CHARTS AND DATA TABLES
+========================================== */
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    background: #FFFFFF !important;
+    border: 1px solid #E1E3DC !important;
+    border-radius: 8px !important;
+}
+
+/* ==========================================
+   EXPANDERS
+========================================== */
 
 [data-testid="stExpander"] {
-    background-color: #111C32;
-    border: 1px solid #263653;
-    border-radius: 10px;
+    background: #FFFFFF !important;
+    border: 1px solid #E1E3DC !important;
+    border-radius: 8px !important;
 }
 
-/* CUSTOM DASHBOARD CARDS */
-
-.custom-card {
-    background-color: #111C32;
-    border: 1px solid #263653;
-    border-radius: 15px;
-    padding: 22px;
-    min-height: 145px;
-    transition: 0.3s ease;
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary * {
+    color: #26332D !important;
 }
 
-/* Card hover effect */
+/* ==========================================
+   PROGRESS BAR
+========================================== */
 
-.custom-card:hover {
-    border-color: #38BDF8;
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.15);
+[data-testid="stProgressBar"] > div {
+    background: #E1E5DF !important;
 }
 
-/* Card heading */
-
-.card-heading {
-    color: #94A3B8;
-    font-size: 14px;
-    margin-bottom: 12px;
+[data-testid="stProgressBar"] > div > div {
+    background: #557568 !important;
 }
 
-/* Card value */
+/* ==========================================
+   CHECKBOXES AND RADIO BUTTONS
+========================================== */
 
-.card-value {
-    color: #F8FAFC;
-    font-size: 30px;
-    font-weight: bold;
-    margin-bottom: 8px;
+[data-testid="stCheckbox"] label,
+[data-testid="stRadio"] label {
+    color: #343C37 !important;
 }
 
-/* Card description */
+/* ==========================================
+   DIVIDERS
+========================================== */
 
-.card-description {
-    color: #38BDF8;
-    font-size: 12px;
+hr {
+    border-color: #E1E3DC !important;
+}
+
+/* ==========================================
+   FOOTER AND MENU
+========================================== */
+
+footer {
+    visibility: hidden;
+}
+
+#MainMenu {
+    visibility: hidden;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media screen and (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    .custom-card {
+        padding: 1rem !important;
+    }
 }
