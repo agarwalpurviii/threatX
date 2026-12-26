@@ -1,6 +1,10 @@
-"""Classical SVM training interface."""
+"""Classical baseline."""
+
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.svm import SVC
 
 
 def train_svm(features, labels):
-    """Fit and return a classical SVM for the supplied training data."""
-    raise NotImplementedError("Classical SVM training is pending.")
+    model = make_pipeline(MinMaxScaler(clip=True), SVC(kernel="rbf"))
+    return model.fit(features, labels)
