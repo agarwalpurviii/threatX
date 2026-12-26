@@ -8,39 +8,109 @@ import pandas as pd
 import streamlit as st
 
 
-# --------------------------------------------------
+# ==================================================
 # 1. PAGE CONFIGURATION
-# --------------------------------------------------
+# ==================================================
 
 st.set_page_config(
     page_title="THREATX",
+    page_icon="🛡️",
     layout="wide"
 )
 
 
-# --------------------------------------------------
-# 2. LOAD CSS
-# --------------------------------------------------
+# ==================================================
+# 2. LOAD CSS AND HIDE SIDEBAR
+# ==================================================
 
 def load_css():
+
     css_file = Path(__file__).parent / "styles.css"
 
     if css_file.exists():
-        with open(css_file, encoding="utf-8") as f:
+        with open(css_file, "r", encoding="utf-8") as file:
             st.markdown(
-                f"<style>{f.read()}</style>",
+                f"<style>{file.read()}</style>",
                 unsafe_allow_html=True
             )
-    else:
-        st.warning("styles.css was not found.")
+
+    st.markdown(
+        """
+        <style>
+            [data-testid="stSidebar"] {
+                display: none !important;
+            }
+
+            [data-testid="collapsedControl"] {
+                display: none !important;
+            }
+
+            .block-container {
+                max-width: 1250px;
+                padding-top: 2rem;
+                padding-bottom: 3rem;
+            }
+
+            .threatx-eyebrow {
+                color: #557568;
+                font-size: 0.76rem;
+                font-weight: 700;
+                letter-spacing: 0.13em;
+                text-transform: uppercase;
+                margin-bottom: 0.45rem;
+            }
+
+            .threatx-subtitle {
+                color: #737B76;
+                font-size: 1rem;
+                margin-top: -0.45rem;
+            }
+
+            .nav-card-title {
+                color: #26332D;
+                font-size: 1.12rem;
+                font-weight: 650;
+                margin-bottom: 0.35rem;
+                text-transform: uppercase;
+            }
+
+            .nav-card-description {
+                color: #737B76;
+                font-size: 0.91rem;
+                line-height: 1.5;
+                min-height: 3.1rem;
+            }
+
+            .nav-card-icon {
+                font-size: 1.65rem;
+                margin-bottom: 0.55rem;
+            }
+
+            div[data-testid="stVerticalBlockBorderWrapper"] {
+                background: #FFFFFF;
+                border-color: #E1E3DC !important;
+                border-radius: 12px !important;
+            }
+
+            div[data-testid="stVerticalBlockBorderWrapper"] > div {
+                border-radius: 12px !important;
+            }
+
+            .stButton > button {
+                width: 100%;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 load_css()
 
 
-# --------------------------------------------------
+# ==================================================
 # 3. SESSION STATE
-# --------------------------------------------------
+# ==================================================
 
 if "scan_history" not in st.session_state:
     st.session_state.scan_history = []
@@ -51,19 +121,56 @@ if "pending_request" not in st.session_state:
 if "analysis_result" not in st.session_state:
     st.session_state.analysis_result = None
 
+if "page" not in st.session_state:
+    st.session_state.page = "DASHBOARD"
 
-# --------------------------------------------------
-# 4. HELPER FUNCTIONS
-# --------------------------------------------------
+
+# ==================================================
+# 4. NAVIGATION AND HELPER FUNCTIONS
+# ==================================================
+
+def navigate_to(page_name):
+
+    st.session_state.page = page_name
+    st.rerun()
+
+
+def show_page_header(eyebrow, title, description=None):
+
+    st.markdown(
+        f'<div class="threatx-eyebrow">{eyebrow}</div>',
+        unsafe_allow_html=True
+    )
+
+    st.title(title.upper())
+
+    if description:
+        st.markdown(
+            f'<div class="threatx-subtitle">{description}</div>',
+            unsafe_allow_html=True
+        )
+
+
+def show_back_to_dashboard():
+
+    if st.button(
+        "← BACK TO DASHBOARD",
+        key="back_to_dashboard"
+    ):
+        navigate_to("DASHBOARD")
+
+    st.write("")
+
 
 def record_request(scan_type, file_or_input):
-    """Store a submitted scan request for later backend integration."""
+
+    """Save a submitted request for future backend integration."""
 
     request = {
         "scan_type": scan_type,
         "input": file_or_input,
         "submitted_at": datetime.now().strftime("%d-%m-%Y %H:%M"),
-        "status": "Awaiting backend integration"
+        "status": "AWAITING BACKEND INTEGRATION"
     }
 
     st.session_state.pending_request = request
@@ -71,14 +178,17 @@ def record_request(scan_type, file_or_input):
     st.session_state.scan_history.insert(
         0,
         {
-            "Scan Type": scan_type,
-            "Input": file_or_input,
-            "Date": request["submitted_at"],
-            "Status": request["status"]
+            "SCAN TYPE": scan_type.upper(),
+            "INPUT": file_or_input,
+            "DATE": request["submitted_at"],
+            "STATUS": request["status"]
         }
     )
 
-    st.success("Your request has been saved by the frontend.")
+    st.success(
+        "YOUR REQUEST HAS BEEN SAVED BY THE FRONTEND."
+    )
+
     st.info(
         "The backend scanning pipeline is not connected yet. "
         "No real threat prediction has been generated."
@@ -86,6 +196,7 @@ def record_request(scan_type, file_or_input):
 
 
 def show_pending_message():
+
     st.info(
         "Analysis results will appear here after the backend "
         "and machine learning modules are integrated."
@@ -93,137 +204,254 @@ def show_pending_message():
 
 
 def show_result_cards(result):
-    """Display the summary returned by the backend."""
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
         st.metric(
-            "Risk Score",
+            "RISK SCORE",
             f"{result.get('risk_score', 'N/A')}/100"
         )
 
     with col2:
         st.metric(
-            "Threat Level",
-            result.get("threat_level", "Unavailable")
+            "THREAT LEVEL",
+            str(result.get("threat_level", "UNAVAILABLE")).upper()
         )
 
     with col3:
         st.metric(
-            "Threat Indicators",
+            "THREAT INDICATORS",
             result.get("indicators", "N/A")
         )
 
 
-# --------------------------------------------------
-# 5. SIDEBAR NAVIGATION
-# --------------------------------------------------
+def show_navigation_card(
+    column,
+    icon,
+    title,
+    description,
+    page_name
+):
 
-st.sidebar.title("THREATX")
-st.sidebar.caption("Hybrid Quantum-AI Cyber Threat Detection")
+    """Display a clickable dashboard navigation card."""
 
-st.sidebar.divider()
+    with column:
 
-page = st.sidebar.radio(
-    "Navigation",
-    [
-        "Dashboard",
-        "URL Scanner",
-        "Document Scanner",
-        "Login Log Scanner",
-        "Threat Analysis",
-        "Verification & XAI",
-        "About THREATX"
-    ]
-)
+        with st.container(border=True):
 
-st.sidebar.divider()
+            st.markdown(
+                f'<div class="nav-card-icon">{icon}</div>',
+                unsafe_allow_html=True
+            )
 
-st.sidebar.caption("Cybersecurity Analysis Platform")
+            st.markdown(
+                f'<div class="nav-card-title">{title}</div>',
+                unsafe_allow_html=True
+            )
+
+            st.markdown(
+                f'<div class="nav-card-description">'
+                f'{description}</div>',
+                unsafe_allow_html=True
+            )
+
+            if st.button(
+                "OPEN WORKSPACE →",
+                key=f"open_{page_name}",
+                use_container_width=True
+            ):
+                navigate_to(page_name)
 
 
 # ==================================================
-# 6. DASHBOARD PAGE
+# 5. CURRENT PAGE
 # ==================================================
 
-if page == "Dashboard":
+page = st.session_state.page
 
-    st.caption("SECURITY ANALYTICS / OVERVIEW")
-    st.title("THREATX")
-    st.write("Cyber threat detection and analysis workspace.")
-    st.subheader("Hybrid Quantum-AI Cyber Threat Detection")
+
+# ==================================================
+# 6. DASHBOARD
+# ==================================================
+
+if page == "DASHBOARD":
+
+    # BRAND SECTION
+
+    brand_col, status_col = st.columns([5, 1])
+
+    with brand_col:
+
+        st.markdown(
+            '<div class="threatx-eyebrow">'
+            'CYBERSECURITY ANALYSIS PLATFORM'
+            '</div>',
+            unsafe_allow_html=True
+        )
+
+        st.title("THREATX")
+
+    with status_col:
+
+        st.write("")
+
+        st.markdown(
+            """
+            <div style="
+                text-align:center;
+                background:#E8F0E9;
+                color:#405F53;
+                border:1px solid #D5E2D7;
+                border-radius:20px;
+                padding:7px 10px;
+                font-size:0.82rem;
+                font-weight:600;">
+                ● FRONTEND ACTIVE
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    st.markdown(
+        '<div class="threatx-subtitle">'
+        'Hybrid Quantum-AI Cyber Threat Detection and '
+        'Self-Verification System'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("")
 
     st.write(
-        "Welcome to THREATX. Analyse URLs, documents and "
-        "authentication logs through one centralised platform."
+        "Welcome to THREATX. Choose a workspace below to analyse "
+        "URLs, documents and authentication logs, or explore the "
+        "system's threat analysis and explainability modules."
     )
 
     st.divider()
 
-    # Dashboard statistics
+    # DASHBOARD STATISTICS
 
     total_scans = len(st.session_state.scan_history)
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.markdown(
-            f"""
-            <div class="custom-card">
-                <div class="card-heading"> Total Scan Requests</div>
-                <div class="card-value">{total_scans}</div>
-                <div class="card-description">Requests submitted in this session</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+
+        with st.container(border=True):
+
+            st.caption("TOTAL SCAN REQUESTS")
+            st.subheader(str(total_scans))
+            st.caption("Requests submitted in this session")
 
     with col2:
-        st.markdown(
-            """
-            <div class="custom-card">
-                <div class="card-heading"> Detection System</div>
-                <div class="card-value">QML + AI</div>
-                <div class="card-description">Hybrid analysis architecture</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+
+        with st.container(border=True):
+
+            st.caption("DETECTION APPROACH")
+            st.subheader("QML + AI")
+            st.caption("Hybrid analysis architecture")
 
     with col3:
-        st.markdown(
-            """
-            <div class="custom-card">
-                <div class="card-heading"> Verification</div>
-                <div class="card-value">XAI</div>
-                <div class="card-description">Explainability and self-verification</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
 
+        with st.container(border=True):
+
+            st.caption("MODEL EXPLANATION")
+            st.subheader("XAI")
+            st.caption("Explainability and self-verification")
+
+    st.write("")
+
+    # NAVIGATION SECTION
+
+    st.markdown("## EXPLORE THREATX")
+
+    st.markdown(
+        '<div class="threatx-subtitle">'
+        'Select a module to continue.'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("")
+
+    # FIRST ROW
+
+    row1_col1, row1_col2, row1_col3 = st.columns(
+        3,
+        gap="medium"
+    )
+
+    show_navigation_card(
+        row1_col1,
+        "🔗",
+        "URL SCANNER",
+        "Submit a URL for suspicious-link analysis "
+        "and phishing-related checks.",
+        "URL_SCANNER"
+    )
+
+    show_navigation_card(
+        row1_col2,
+        "📄",
+        "DOCUMENT SCANNER",
+        "Upload PDF or TXT documents for inspection "
+        "and analysis.",
+        "DOCUMENT_SCANNER"
+    )
+
+    show_navigation_card(
+        row1_col3,
+        "📊",
+        "LOGIN LOG SCANNER",
+        "Examine CSV authentication logs for unusual "
+        "login activity.",
+        "LOGIN_LOG_SCANNER"
+    )
+
+    st.write("")
+
+    # SECOND ROW
+
+    row2_col1, row2_col2, row2_col3 = st.columns(
+        3,
+        gap="medium"
+    )
+
+    show_navigation_card(
+        row2_col1,
+        "🛡️",
+        "THREAT ANALYSIS",
+        "View risk scores, threat classifications "
+        "and detected indicators.",
+        "THREAT_ANALYSIS"
+    )
+
+    show_navigation_card(
+        row2_col2,
+        "🔍",
+        "VERIFICATION & XAI",
+        "Explore model verification, feature importance "
+        "and explanations.",
+        "VERIFICATION_XAI"
+    )
+
+    show_navigation_card(
+        row2_col3,
+        "ℹ️",
+        "ABOUT THREATX",
+        "Learn about the project objectives, technologies "
+        "and workflow.",
+        "ABOUT_THREATX"
+    )
+
+    st.write("")
     st.divider()
 
-    st.header("Available Scanners")
+    # RECENT ACTIVITY
 
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        st.subheader("URL Scanner")
-        st.write("Submit a URL for suspicious-link analysis.")
-
-    with col2:
-        st.subheader("Document Scanner")
-        st.write("Upload PDF or TXT documents for analysis.")
-
-    with col3:
-        st.subheader("Login Log Scanner")
-        st.write("Upload CSV authentication logs for analysis.")
-
-    st.divider()
-
-    st.header("Recent Scan Activity")
+    st.subheader("RECENT SCAN ACTIVITY")
 
     if st.session_state.scan_history:
 
@@ -234,32 +462,39 @@ if page == "Dashboard":
         )
 
     else:
-        st.info("No scan requests have been submitted yet.")
+
+        st.caption(
+            "No scan requests have been submitted yet."
+        )
 
 
 # ==================================================
 # 7. URL SCANNER
 # ==================================================
 
-elif page == "URL Scanner":
+elif page == "URL_SCANNER":
 
-    st.title("URL Scanner")
+    show_back_to_dashboard()
 
-    st.write(
+    show_page_header(
+        "SCANNING WORKSPACE / URL",
+        "URL SCANNER",
         "Submit a URL for analysis by the THREATX detection pipeline."
     )
 
     st.divider()
 
+    st.subheader("ENTER URL")
+
     with st.form("url_scan_form"):
 
         url = st.text_input(
-            "Enter URL",
+            "URL",
             placeholder="https://example.com"
         )
 
         submitted = st.form_submit_button(
-            "Analyse URL",
+            "ANALYSE URL",
             type="primary",
             use_container_width=True
         )
@@ -268,48 +503,47 @@ elif page == "URL Scanner":
 
         if not url.strip():
 
-            st.error("Please enter a URL.")
+            st.error("PLEASE ENTER A URL.")
 
         elif not (
             url.strip().lower().startswith("http://")
             or url.strip().lower().startswith("https://")
         ):
 
-            st.error("Enter a valid URL beginning with http:// or https://.")
+            st.error(
+                "ENTER A VALID URL BEGINNING WITH HTTP:// OR HTTPS://."
+            )
 
         else:
 
             record_request(
-                "URL Scan",
+                "URL SCAN",
                 url.strip()
             )
 
     st.divider()
-
-    st.caption(
-        "Safety note: Submitting a URL here does not open or visit "
-        "the website. The backend will handle analysis."
-    )
 
 
 # ==================================================
 # 8. DOCUMENT SCANNER
 # ==================================================
 
-elif page == "Document Scanner":
+elif page == "DOCUMENT_SCANNER":
 
-    st.title("Document Scanner")
+    show_back_to_dashboard()
 
-    st.write(
+    show_page_header(
+        "SCANNING WORKSPACE / DOCUMENT",
+        "DOCUMENT SCANNER",
         "Upload a PDF or TXT document for cybersecurity analysis."
     )
 
     st.divider()
 
-    st.subheader("Upload Your Document")
+    st.subheader("UPLOAD YOUR DOCUMENT")
 
     uploaded_file = st.file_uploader(
-        "Choose a PDF or TXT file",
+        "CHOOSE A PDF OR TXT FILE",
         type=["pdf", "txt"],
         key="document_upload"
     )
@@ -320,29 +554,33 @@ elif page == "Document Scanner":
 
         if uploaded_file.size > max_size:
 
-            st.error("File size exceeds the 10 MB limit.")
+            st.error("FILE SIZE EXCEEDS THE 10 MB LIMIT.")
 
         else:
 
-            st.success("Document uploaded successfully!")
+            st.success("DOCUMENT UPLOADED SUCCESSFULLY!")
 
             col1, col2 = st.columns(2)
 
             with col1:
-                st.write("**File name:**")
+
+                st.write("**FILE NAME:**")
                 st.write(uploaded_file.name)
 
             with col2:
-                st.write("**File size:**")
-                st.write(f"{uploaded_file.size / 1024:.2f} KB")
 
-            st.write("**File type:**", uploaded_file.type)
+                st.write("**FILE SIZE:**")
+                st.write(
+                    f"{uploaded_file.size / 1024:.2f} KB"
+                )
 
-            # Preview TXT files
+            st.write("**FILE TYPE:**", uploaded_file.type)
+
+            # TXT PREVIEW
 
             if uploaded_file.name.lower().endswith(".txt"):
 
-                st.subheader("Document Preview")
+                st.subheader("DOCUMENT PREVIEW")
 
                 document_text = uploaded_file.getvalue().decode(
                     "utf-8",
@@ -350,26 +588,26 @@ elif page == "Document Scanner":
                 )
 
                 st.text_area(
-                    "Text content",
+                    "TEXT CONTENT",
                     document_text,
                     height=200,
                     disabled=True
                 )
 
-            # Submit document
+            # SUBMIT DOCUMENT
 
             if st.button(
-                "Analyse Document",
+                "ANALYSE DOCUMENT",
                 type="primary",
-                use_container_width=True
+                use_container_width=True,
+                key="analyse_document"
             ):
 
                 record_request(
-                    "Document Scan",
+                    "DOCUMENT SCAN",
                     uploaded_file.name
                 )
 
-                # Keep the file bytes available for later integration.
                 st.session_state.pending_request["file_bytes"] = (
                     uploaded_file.getvalue()
                 )
@@ -379,18 +617,19 @@ elif page == "Document Scanner":
 # 9. LOGIN LOG SCANNER
 # ==================================================
 
-elif page == "Login Log Scanner":
+elif page == "LOGIN_LOG_SCANNER":
 
-    st.title("Login Log Scanner")
+    show_back_to_dashboard()
 
-    st.write(
-        "Upload a CSV file containing authentication logs "
-        "for suspicious login activity analysis."
+    show_page_header(
+        "SCANNING WORKSPACE / AUTHENTICATION",
+        "LOGIN LOG SCANNER",
+        "Upload a CSV file containing authentication logs for analysis."
     )
 
     st.divider()
 
-    st.subheader("Upload Login Logs")
+    st.subheader("UPLOAD LOGIN LOGS")
 
     st.caption(
         "Upload only logs you are authorised to analyse. "
@@ -398,7 +637,7 @@ elif page == "Login Log Scanner":
     )
 
     log_file = st.file_uploader(
-        "Choose a CSV file",
+        "CHOOSE A CSV FILE",
         type=["csv"],
         key="login_log_upload"
     )
@@ -411,37 +650,48 @@ elif page == "Login Log Scanner":
                 io.BytesIO(log_file.getvalue())
             )
 
-            st.success("CSV file uploaded successfully!")
+            st.success("CSV FILE UPLOADED SUCCESSFULLY!")
 
-            st.subheader("File Information")
+            st.subheader("FILE INFORMATION")
 
             col1, col2 = st.columns(2)
 
             with col1:
-                st.metric("Total Rows", len(log_data))
+
+                st.metric(
+                    "TOTAL ROWS",
+                    len(log_data)
+                )
 
             with col2:
-                st.metric("Total Columns", len(log_data.columns))
 
-            st.subheader("CSV Preview")
+                st.metric(
+                    "TOTAL COLUMNS",
+                    len(log_data.columns)
+                )
+
+            st.subheader("CSV PREVIEW")
 
             st.dataframe(
                 log_data.head(5),
                 use_container_width=True
             )
 
-            st.subheader("Available Columns")
+            st.subheader("AVAILABLE COLUMNS")
 
-            st.write(", ".join(map(str, log_data.columns)))
+            st.write(
+                ", ".join(map(str, log_data.columns))
+            )
 
             if st.button(
-                "🔍 Analyse Login Logs",
+                "ANALYSE LOGIN LOGS",
                 type="primary",
-                use_container_width=True
+                use_container_width=True,
+                key="analyse_login_logs"
             ):
 
                 record_request(
-                    "Login Log Scan",
+                    "LOGIN LOG SCAN",
                     log_file.name
                 )
 
@@ -452,22 +702,23 @@ elif page == "Login Log Scanner":
         except Exception:
 
             st.error(
-                "Unable to read this CSV file. "
-                "Please check that the file is valid."
+                "UNABLE TO READ THIS CSV FILE. "
+                "PLEASE CHECK THAT THE FILE IS VALID."
             )
 
 
 # ==================================================
-# 10. THREAT ANALYSIS PAGE
+# 10. THREAT ANALYSIS
 # ==================================================
 
-elif page == "Threat Analysis":
+elif page == "THREAT_ANALYSIS":
 
-    st.title("Threat Analysis")
+    show_back_to_dashboard()
 
-    st.write(
-        "View the threat detection results generated by the "
-        "THREATX analysis pipeline."
+    show_page_header(
+        "ANALYSIS / RESULTS",
+        "THREAT ANALYSIS",
+        "View the threat detection results generated by the THREATX pipeline."
     )
 
     st.divider()
@@ -480,30 +731,33 @@ elif page == "Threat Analysis":
 
     else:
 
-        st.subheader("Analysis Summary")
+        st.subheader("ANALYSIS SUMMARY")
 
         show_result_cards(result)
 
         st.divider()
 
-        st.subheader("Risk Assessment")
+        st.subheader("RISK ASSESSMENT")
 
         risk_score = result.get("risk_score")
 
         if isinstance(risk_score, (int, float)):
 
-            st.write(f"Overall Risk Score: {risk_score}/100")
+            st.write(
+                f"OVERALL RISK SCORE: {risk_score}/100"
+            )
 
             st.progress(
                 max(0, min(100, int(risk_score)))
             )
 
         else:
-            st.write("Risk score is unavailable.")
+
+            st.write("RISK SCORE IS UNAVAILABLE.")
 
         st.divider()
 
-        st.subheader("AI Analysis Summary")
+        st.subheader("AI ANALYSIS SUMMARY")
 
         st.write(
             result.get(
@@ -514,21 +768,31 @@ elif page == "Threat Analysis":
 
         st.divider()
 
-        st.subheader("Detected Indicators")
+        st.subheader("DETECTED INDICATORS")
 
-        indicators_data = result.get("detected_indicators", [])
+        indicators_data = result.get(
+            "detected_indicators",
+            []
+        )
 
         if indicators_data:
+
             st.write(indicators_data)
+
         else:
-            st.info("No indicator details were returned.")
 
-        # Download report
+            st.info(
+                "No indicator details were returned."
+            )
 
-        report_json = json.dumps(result, indent=4, default=str)
+        report_json = json.dumps(
+            result,
+            indent=4,
+            default=str
+        )
 
         st.download_button(
-            "⬇️ Download Analysis Report",
+            "DOWNLOAD ANALYSIS REPORT",
             data=report_json,
             file_name="threatx_analysis_report.json",
             mime="application/json"
@@ -536,16 +800,17 @@ elif page == "Threat Analysis":
 
 
 # ==================================================
-# 11. VERIFICATION AND XAI PAGE
+# 11. VERIFICATION AND XAI
 # ==================================================
 
-elif page == "Verification & XAI":
+elif page == "VERIFICATION_XAI":
 
-    st.title("Verification & Explainable AI")
+    show_back_to_dashboard()
 
-    st.write(
-        "Understand the model's prediction and examine "
-        "the consistency of the analysis."
+    show_page_header(
+        "ANALYSIS / MODEL EXPLAINABILITY",
+        "VERIFICATION & EXPLAINABLE AI",
+        "Understand the model's prediction and examine the consistency of the analysis."
     )
 
     st.divider()
@@ -558,17 +823,28 @@ elif page == "Verification & XAI":
 
     else:
 
-        verification = result.get("verification", {})
+        verification = result.get(
+            "verification",
+            {}
+        )
 
-        st.subheader("Model Verification")
+        if not isinstance(verification, dict):
+            verification = {}
+
+        st.subheader("MODEL VERIFICATION")
 
         col1, col2 = st.columns(2)
 
         with col1:
 
             st.metric(
-                "Verification Status",
-                verification.get("status", "Unavailable")
+                "VERIFICATION STATUS",
+                str(
+                    verification.get(
+                        "status",
+                        "UNAVAILABLE"
+                    )
+                ).upper()
             )
 
         with col2:
@@ -576,19 +852,22 @@ elif page == "Verification & XAI":
             confidence = verification.get("confidence")
 
             if confidence is not None:
+
                 st.metric(
-                    "Prediction Confidence",
+                    "PREDICTION CONFIDENCE",
                     f"{confidence}%"
                 )
+
             else:
+
                 st.metric(
-                    "Prediction Confidence",
-                    "Unavailable"
+                    "PREDICTION CONFIDENCE",
+                    "UNAVAILABLE"
                 )
 
         st.divider()
 
-        st.subheader("Self-Verification Results")
+        st.subheader("SELF-VERIFICATION RESULTS")
 
         st.write(
             verification.get(
@@ -599,21 +878,24 @@ elif page == "Verification & XAI":
 
         st.divider()
 
-        st.subheader("Feature Importance")
+        st.subheader("FEATURE IMPORTANCE")
 
-        feature_importance = result.get("feature_importance", {})
+        feature_importance = result.get(
+            "feature_importance",
+            {}
+        )
 
-        if feature_importance:
+        if isinstance(feature_importance, dict) and feature_importance:
 
             feature_df = pd.DataFrame(
                 list(feature_importance.items()),
-                columns=["Feature", "Importance"]
+                columns=["FEATURE", "IMPORTANCE"]
             )
 
             st.bar_chart(
                 feature_df,
-                x="Feature",
-                y="Importance"
+                x="FEATURE",
+                y="IMPORTANCE"
             )
 
         else:
@@ -625,7 +907,7 @@ elif page == "Verification & XAI":
 
         st.divider()
 
-        st.subheader("AI-Generated Explanation")
+        st.subheader("AI-GENERATED EXPLANATION")
 
         st.write(
             result.get(
@@ -636,16 +918,17 @@ elif page == "Verification & XAI":
 
 
 # ==================================================
-# 12. ABOUT PAGE
+# 12. ABOUT THREATX
 # ==================================================
 
-elif page == "About THREATX":
+elif page == "ABOUT_THREATX":
 
-    st.title("About THREATX")
+    show_back_to_dashboard()
 
-    st.subheader(
-        "Hybrid Quantum-AI Cyber Threat Detection and "
-        "Self-Verification System"
+    show_page_header(
+        "PROJECT INFORMATION",
+        "ABOUT THREATX",
+        "Hybrid Quantum-AI Cyber Threat Detection and Self-Verification System"
     )
 
     st.write(
@@ -657,83 +940,114 @@ elif page == "About THREATX":
 
     st.divider()
 
-    st.header("Project Objectives")
+    st.header("PROJECT OBJECTIVES")
 
     col1, col2 = st.columns(2)
 
     with col1:
 
-        st.info(
-            "**Threat Detection**\n\n"
-            "Identify potentially suspicious patterns in "
-            "URLs, documents and authentication logs."
-        )
+        with st.container(border=True):
 
-        st.info(
-            "**AI-Based Analysis**\n\n"
-            "Generate contextual explanations of analysis results."
-        )
+            st.subheader("THREAT DETECTION")
+
+            st.write(
+                "Identify potentially suspicious patterns in "
+                "URLs, documents and authentication logs."
+            )
+
+        with st.container(border=True):
+
+            st.subheader("AI-BASED ANALYSIS")
+
+            st.write(
+                "Generate contextual explanations of analysis results."
+            )
 
     with col2:
 
-        st.info(
-            "**Self-Verification**\n\n"
-            "Check the consistency of the generated analysis."
-        )
+        with st.container(border=True):
 
-        st.info(
-            "**Explainable AI**\n\n"
-            "Present information about factors contributing "
-            "to model predictions."
-        )
+            st.subheader("SELF-VERIFICATION")
+
+            st.write(
+                "Check the consistency of the generated analysis."
+            )
+
+        with st.container(border=True):
+
+            st.subheader("EXPLAINABLE AI")
+
+            st.write(
+                "Present information about factors contributing "
+                "to model predictions."
+            )
 
     st.divider()
 
-    st.header("Technologies Used")
+    st.header("TECHNOLOGIES USED")
 
     col1, col2 = st.columns(2)
 
     with col1:
 
-        st.subheader("Frontend")
+        st.subheader("FRONTEND")
+
         st.write("- Python")
         st.write("- Streamlit")
         st.write("- HTML")
         st.write("- CSS")
 
-        st.subheader("Backend")
+        st.subheader("BACKEND")
+
         st.write("- Python")
         st.write("- PyMuPDF")
         st.write("- Pandas")
 
     with col2:
 
-        st.subheader("Machine Learning")
+        st.subheader("MACHINE LEARNING")
+
         st.write("- Scikit-learn")
         st.write("- Qiskit")
 
-        st.subheader("Artificial Intelligence")
+        st.subheader("ARTIFICIAL INTELLIGENCE")
+
         st.write("- Gemini API")
         st.write("- Explainable AI")
         st.write("- Self-Verification")
 
     st.divider()
 
-    st.header("How THREATX Works")
+    st.header("HOW THREATX WORKS")
 
-    st.write("1. The user submits a URL, document or login log.")
-    st.write("2. The backend processes the submitted information.")
-    st.write("3. The detection models analyse the input.")
-    st.write("4. The AI module generates contextual explanations.")
-    st.write("5. The verification module checks the analysis.")
-    st.write("6. The frontend displays the returned results.")
+    workflow = [
+        "The user submits a URL, document or login log.",
+        "The backend processes the submitted information.",
+        "The detection models analyse the input.",
+        "The AI module generates contextual explanations.",
+        "The verification module checks the analysis.",
+        "The frontend displays the returned results."
+    ]
+
+    for index, step in enumerate(workflow, start=1):
+
+        st.write(f"**{index}.** {step}")
 
     st.divider()
 
     st.caption(
-        "THREATX | Hybrid Quantum-AI Cyber Threat Detection"
+        "THREATX | HYBRID QUANTUM-AI CYBER THREAT DETECTION"
     )
 
-    st.caption(
-        "Developed as a Software Engineering Project."
-    )
+
+# ==================================================
+# 13. INVALID PAGE FALLBACK
+# ==================================================
+
+else:
+
+    st.warning("PAGE NOT FOUND.")
+
+    if st.button("RETURN TO DASHBOARD"):
+
+        navigate_to("DASHBOARD")
