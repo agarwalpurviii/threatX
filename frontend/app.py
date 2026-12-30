@@ -1,6 +1,7 @@
 
 from pathlib import Path
 from datetime import datetime
+from urllib.parse import urlparse
 import json
 import io
 
@@ -14,13 +15,14 @@ import streamlit as st
 
 st.set_page_config(
     page_title="THREATX",
-    page_icon="🛡️",
-    layout="wide"
+    page_icon="T",
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
 
 # ==================================================
-# 2. LOAD CSS AND HIDE SIDEBAR
+# 2. CSS
 # ==================================================
 
 def load_css():
@@ -37,68 +39,155 @@ def load_css():
     st.markdown(
         """
         <style>
-            [data-testid="stSidebar"] {
-                display: none !important;
-            }
 
-            [data-testid="collapsedControl"] {
-                display: none !important;
-            }
+        [data-testid="stSidebar"] {
+            display: none !important;
+        }
 
-            .block-container {
-                max-width: 1250px;
-                padding-top: 2rem;
-                padding-bottom: 3rem;
-            }
+        [data-testid="collapsedControl"] {
+            display: none !important;
+        }
 
-            .threatx-eyebrow {
-                color: #557568;
-                font-size: 0.76rem;
-                font-weight: 700;
-                letter-spacing: 0.13em;
-                text-transform: uppercase;
-                margin-bottom: 0.45rem;
-            }
+        .block-container {
+            max-width: 1250px;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+        }
 
-            .threatx-subtitle {
-                color: #737B76;
-                font-size: 1rem;
-                margin-top: -0.45rem;
-            }
+        .threatx-eyebrow {
+            color: #557568;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            margin-bottom: 0.45rem;
+        }
 
-            .nav-card-title {
-                color: #26332D;
-                font-size: 1.12rem;
-                font-weight: 650;
-                margin-bottom: 0.35rem;
-                text-transform: uppercase;
-            }
+        .threatx-subtitle {
+            color: #737B76;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            margin-top: -0.4rem;
+        }
 
-            .nav-card-description {
-                color: #737B76;
-                font-size: 0.91rem;
-                line-height: 1.5;
-                min-height: 3.1rem;
-            }
+        .dashboard-intro {
+            color: #58635D;
+            font-size: 0.96rem;
+            line-height: 1.7;
+            max-width: 850px;
+            margin-top: 0.5rem;
+        }
 
-            .nav-card-icon {
-                font-size: 1.65rem;
-                margin-bottom: 0.55rem;
-            }
+        .system-badge {
+            display: inline-block;
+            background: #E8F0E9;
+            color: #405F53;
+            border: 1px solid #D5E2D7;
+            border-radius: 20px;
+            padding: 7px 13px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-align: center;
+        }
 
-            div[data-testid="stVerticalBlockBorderWrapper"] {
-                background: #FFFFFF;
-                border-color: #E1E3DC !important;
-                border-radius: 12px !important;
-            }
+        .nav-card-title {
+            color: #26332D;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+        }
 
-            div[data-testid="stVerticalBlockBorderWrapper"] > div {
-                border-radius: 12px !important;
-            }
+        .nav-card-description {
+            color: #737B76;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            min-height: 3rem;
+        }
 
-            .stButton > button {
-                width: 100%;
-            }
+        .section-description {
+            color: #737B76;
+            font-size: 0.9rem;
+            margin-top: -0.5rem;
+        }
+
+        .architecture-step {
+            background: #F4F7F4;
+            border: 1px solid #E0E7E0;
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            min-height: 105px;
+        }
+
+        .architecture-step-title {
+            color: #263F35;
+            font-size: 0.91rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .architecture-step-description {
+            color: #737B76;
+            font-size: 0.77rem;
+            line-height: 1.4;
+        }
+
+        .architecture-number {
+            color: #648473;
+            font-size: 0.73rem;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .status-active {
+            color: #34724E;
+            background: #E8F3EB;
+            border: 1px solid #D2E6D7;
+            padding: 4px 9px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .status-pending {
+            color: #896A36;
+            background: #F8F2E7;
+            border: 1px solid #EBDFC5;
+            padding: 4px 9px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            background: #FFFFFF;
+            border-color: #E1E5DF !important;
+            border-radius: 12px !important;
+        }
+
+        div[data-testid="stVerticalBlockBorderWrapper"] > div {
+            border-radius: 12px !important;
+        }
+
+        .stButton > button {
+            width: 100%;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        div[data-testid="stMetric"] {
+            background: #F7F9F7;
+            border: 1px solid #E4E9E3;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        h1, h2, h3 {
+            color: #263F35;
+        }
+
         </style>
         """,
         unsafe_allow_html=True
@@ -126,7 +215,7 @@ if "page" not in st.session_state:
 
 
 # ==================================================
-# 4. NAVIGATION AND HELPER FUNCTIONS
+# 4. NAVIGATION FUNCTIONS
 # ==================================================
 
 def navigate_to(page_name):
@@ -146,7 +235,8 @@ def show_page_header(eyebrow, title, description=None):
 
     if description:
         st.markdown(
-            f'<div class="threatx-subtitle">{description}</div>',
+            f'<div class="threatx-subtitle">'
+            f'{description}</div>',
             unsafe_allow_html=True
         )
 
@@ -154,7 +244,7 @@ def show_page_header(eyebrow, title, description=None):
 def show_back_to_dashboard():
 
     if st.button(
-        "← BACK TO DASHBOARD",
+        "BACK TO DASHBOARD",
         key="back_to_dashboard"
     ):
         navigate_to("DASHBOARD")
@@ -162,14 +252,18 @@ def show_back_to_dashboard():
     st.write("")
 
 
-def record_request(scan_type, file_or_input):
+# ==================================================
+# 5. SCAN REQUEST FUNCTIONS
+# ==================================================
 
-    """Save a submitted request for future backend integration."""
+def record_request(scan_type, file_or_input):
 
     request = {
         "scan_type": scan_type,
         "input": file_or_input,
-        "submitted_at": datetime.now().strftime("%d-%m-%Y %H:%M"),
+        "submitted_at": datetime.now().strftime(
+            "%d-%m-%Y %H:%M"
+        ),
         "status": "AWAITING BACKEND INTEGRATION"
     }
 
@@ -186,7 +280,7 @@ def record_request(scan_type, file_or_input):
     )
 
     st.success(
-        "YOUR REQUEST HAS BEEN SAVED BY THE FRONTEND."
+        "YOUR REQUEST HAS BEEN SAVED SUCCESSFULLY."
     )
 
     st.info(
@@ -216,7 +310,12 @@ def show_result_cards(result):
     with col2:
         st.metric(
             "THREAT LEVEL",
-            str(result.get("threat_level", "UNAVAILABLE")).upper()
+            str(
+                result.get(
+                    "threat_level",
+                    "UNAVAILABLE"
+                )
+            ).upper()
         )
 
     with col3:
@@ -226,27 +325,24 @@ def show_result_cards(result):
         )
 
 
+# ==================================================
+# 6. DASHBOARD NAVIGATION CARDS
+# ==================================================
+
 def show_navigation_card(
     column,
-    icon,
     title,
     description,
     page_name
 ):
-
-    """Display a clickable dashboard navigation card."""
 
     with column:
 
         with st.container(border=True):
 
             st.markdown(
-                f'<div class="nav-card-icon">{icon}</div>',
-                unsafe_allow_html=True
-            )
-
-            st.markdown(
-                f'<div class="nav-card-title">{title}</div>',
+                f'<div class="nav-card-title">'
+                f'{title}</div>',
                 unsafe_allow_html=True
             )
 
@@ -256,8 +352,10 @@ def show_navigation_card(
                 unsafe_allow_html=True
             )
 
+            st.write("")
+
             if st.button(
-                "OPEN WORKSPACE →",
+                "OPEN WORKSPACE",
                 key=f"open_{page_name}",
                 use_container_width=True
             ):
@@ -265,19 +363,167 @@ def show_navigation_card(
 
 
 # ==================================================
-# 5. CURRENT PAGE
+# 7. SYSTEM STATUS
+# ==================================================
+
+def show_system_status():
+
+    st.markdown("## SYSTEM STATUS")
+
+    st.markdown(
+        '<div class="section-description">'
+        'Current integration status of the THREATX components.'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("")
+
+    status_data = [
+        ("FRONTEND", "ACTIVE", True),
+        ("BACKEND", "PENDING", False),
+        ("ML MODEL", "PENDING", False),
+        ("QML MODULE", "PENDING", False),
+        ("AI MODULE", "PENDING", False),
+        ("XAI MODULE", "PENDING", False)
+    ]
+
+    columns = st.columns(3)
+
+    for index, (component, status, active) in enumerate(
+        status_data
+    ):
+
+        with columns[index % 3]:
+
+            with st.container(border=True):
+
+                st.markdown(f"**{component}**")
+
+                if active:
+                    st.markdown(
+                        '<span class="status-active">'
+                        'ACTIVE</span>',
+                        unsafe_allow_html=True
+                    )
+                else:
+                    st.markdown(
+                        '<span class="status-pending">'
+                        'PENDING</span>',
+                        unsafe_allow_html=True
+                    )
+
+    st.caption(
+        "Component statuses should be updated when the "
+        "corresponding backend modules are integrated."
+    )
+
+
+# ==================================================
+# 8. ARCHITECTURE OVERVIEW
+# ==================================================
+
+def show_architecture():
+
+    st.markdown("## THREATX DETECTION ARCHITECTURE")
+
+    st.markdown(
+        '<div class="section-description">'
+        'An overview of how information moves through the '
+        'cyber threat detection pipeline.'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("")
+
+    architecture_steps = [
+        (
+            "01",
+            "USER INPUT",
+            "URL, PDF, TXT or login logs"
+        ),
+        (
+            "02",
+            "DATA PROCESSING",
+            "Extraction and preprocessing"
+        ),
+        (
+            "03",
+            "ML + QML DETECTION",
+            "Hybrid threat classification"
+        ),
+        (
+            "04",
+            "AI ANALYSIS",
+            "Contextual explanation"
+        ),
+        (
+            "05",
+            "VERIFICATION + XAI",
+            "Consistency and explainability"
+        ),
+        (
+            "06",
+            "FINAL RESULTS",
+            "Risk score and threat assessment"
+        )
+    ]
+
+    for start in range(0, len(architecture_steps), 3):
+
+        columns = st.columns(3)
+
+        for column, step in zip(
+            columns,
+            architecture_steps[start:start + 3]
+        ):
+
+            number, title, description = step
+
+            with column:
+
+                st.markdown(
+                    f"""
+                    <div class="architecture-step">
+                        <div class="architecture-number">
+                            STEP {number}
+                        </div>
+                        <div class="architecture-step-title">
+                            {title}
+                        </div>
+                        <div class="architecture-step-description">
+                            {description}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+        if start == 0:
+            st.markdown(
+                '<div style="text-align:center; '
+                'color:#789080; padding:8px;">'
+                'PROCESSING CONTINUES'
+                '</div>',
+                unsafe_allow_html=True
+            )
+
+
+# ==================================================
+# 9. CURRENT PAGE
 # ==================================================
 
 page = st.session_state.page
 
 
 # ==================================================
-# 6. DASHBOARD
+# 10. DASHBOARD
 # ==================================================
 
 if page == "DASHBOARD":
 
-    # BRAND SECTION
+    # HEADER
 
     brand_col, status_col = st.columns([5, 1])
 
@@ -297,19 +543,9 @@ if page == "DASHBOARD":
         st.write("")
 
         st.markdown(
-            """
-            <div style="
-                text-align:center;
-                background:#E8F0E9;
-                color:#405F53;
-                border:1px solid #D5E2D7;
-                border-radius:20px;
-                padding:7px 10px;
-                font-size:0.82rem;
-                font-weight:600;">
-                ● FRONTEND ACTIVE
-            </div>
-            """,
+            '<div class="system-badge">'
+            'FRONTEND ACTIVE'
+            '</div>',
             unsafe_allow_html=True
         )
 
@@ -321,62 +557,86 @@ if page == "DASHBOARD":
         unsafe_allow_html=True
     )
 
-    st.write("")
-
-    st.write(
-        "Welcome to THREATX. Choose a workspace below to analyse "
-        "URLs, documents and authentication logs, or explore the "
-        "system's threat analysis and explainability modules."
-    )
-
-    st.divider()
-
-    # DASHBOARD STATISTICS
-
-    total_scans = len(st.session_state.scan_history)
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-
-        with st.container(border=True):
-
-            st.caption("TOTAL SCAN REQUESTS")
-            st.subheader(str(total_scans))
-            st.caption("Requests submitted in this session")
-
-    with col2:
-
-        with st.container(border=True):
-
-            st.caption("DETECTION APPROACH")
-            st.subheader("QML + AI")
-            st.caption("Hybrid analysis architecture")
-
-    with col3:
-
-        with st.container(border=True):
-
-            st.caption("MODEL EXPLANATION")
-            st.subheader("XAI")
-            st.caption("Explainability and self-verification")
-
-    st.write("")
-
-    # NAVIGATION SECTION
-
-    st.markdown("## EXPLORE THREATX")
-
     st.markdown(
-        '<div class="threatx-subtitle">'
-        'Select a module to continue.'
+        '<div class="dashboard-intro">'
+        'Welcome to THREATX. Analyse URLs, documents and '
+        'authentication logs through a unified cybersecurity '
+        'platform powered by machine learning, quantum machine '
+        'learning, AI-based analysis and explainability.'
         '</div>',
         unsafe_allow_html=True
     )
 
     st.write("")
+    st.divider()
 
-    # FIRST ROW
+    # SECURITY OVERVIEW
+
+    st.markdown("## SECURITY OVERVIEW")
+
+    total_scans = len(st.session_state.scan_history)
+
+    stat1, stat2, stat3, stat4 = st.columns(4)
+
+    with stat1:
+
+        with st.container(border=True):
+
+            st.metric(
+                "TOTAL SCAN REQUESTS",
+                total_scans
+            )
+
+            st.caption("Requests submitted this session")
+
+    with stat2:
+
+        with st.container(border=True):
+
+            st.metric(
+                "THREATS DETECTED",
+                "PENDING"
+            )
+
+            st.caption("Awaiting model integration")
+
+    with stat3:
+
+        with st.container(border=True):
+
+            st.metric(
+                "DETECTION ENGINE",
+                "ML + QML"
+            )
+
+            st.caption("Hybrid detection architecture")
+
+    with stat4:
+
+        with st.container(border=True):
+
+            st.metric(
+                "EXPLAINABILITY",
+                "XAI"
+            )
+
+            st.caption("Model interpretation and verification")
+
+    st.write("")
+    st.divider()
+
+    # EXPLORE THREATX
+
+    st.markdown("## EXPLORE THREATX")
+
+    st.markdown(
+        '<div class="section-description">'
+        'Select a module to access its dedicated workspace.'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("")
 
     row1_col1, row1_col2, row1_col3 = st.columns(
         3,
@@ -385,7 +645,6 @@ if page == "DASHBOARD":
 
     show_navigation_card(
         row1_col1,
-        "🔗",
         "URL SCANNER",
         "Submit a URL for suspicious-link analysis "
         "and phishing-related checks.",
@@ -394,16 +653,14 @@ if page == "DASHBOARD":
 
     show_navigation_card(
         row1_col2,
-        "📄",
         "DOCUMENT SCANNER",
         "Upload PDF or TXT documents for inspection "
-        "and analysis.",
+        "and cybersecurity analysis.",
         "DOCUMENT_SCANNER"
     )
 
     show_navigation_card(
         row1_col3,
-        "📊",
         "LOGIN LOG SCANNER",
         "Examine CSV authentication logs for unusual "
         "login activity.",
@@ -412,8 +669,6 @@ if page == "DASHBOARD":
 
     st.write("")
 
-    # SECOND ROW
-
     row2_col1, row2_col2, row2_col3 = st.columns(
         3,
         gap="medium"
@@ -421,7 +676,6 @@ if page == "DASHBOARD":
 
     show_navigation_card(
         row2_col1,
-        "🛡️",
         "THREAT ANALYSIS",
         "View risk scores, threat classifications "
         "and detected indicators.",
@@ -430,46 +684,96 @@ if page == "DASHBOARD":
 
     show_navigation_card(
         row2_col2,
-        "🔍",
         "VERIFICATION & XAI",
         "Explore model verification, feature importance "
-        "and explanations.",
+        "and prediction explanations.",
         "VERIFICATION_XAI"
     )
 
     show_navigation_card(
         row2_col3,
-        "ℹ️",
         "ABOUT THREATX",
-        "Learn about the project objectives, technologies "
-        "and workflow.",
+        "Learn about project objectives, technologies "
+        "and the detection workflow.",
         "ABOUT_THREATX"
     )
 
     st.write("")
     st.divider()
 
+    # SYSTEM STATUS
+
+    show_system_status()
+
+    st.divider()
+
+    # ARCHITECTURE
+
+    show_architecture()
+
+    st.divider()
+
     # RECENT ACTIVITY
 
-    st.subheader("RECENT SCAN ACTIVITY")
+    st.markdown("## RECENT SCAN ACTIVITY")
+
+    st.markdown(
+        '<div class="section-description">'
+        'A record of scan requests submitted during this session.'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("")
 
     if st.session_state.scan_history:
 
+        activity_col, clear_col = st.columns([5, 1])
+
+        with clear_col:
+
+            if st.button(
+                "CLEAR HISTORY",
+                key="clear_history"
+            ):
+
+                st.session_state.scan_history = []
+                st.session_state.pending_request = None
+                st.rerun()
+
+        activity_df = pd.DataFrame(
+            st.session_state.scan_history
+        )
+
         st.dataframe(
-            pd.DataFrame(st.session_state.scan_history),
+            activity_df,
             use_container_width=True,
             hide_index=True
         )
 
     else:
 
-        st.caption(
-            "No scan requests have been submitted yet."
-        )
+        with st.container(border=True):
+
+            st.caption(
+                "NO RECENT SCAN ACTIVITY"
+            )
+
+            st.write(
+                "Your submitted scan requests will appear here."
+            )
+
+    st.write("")
+    st.divider()
+
+    st.caption(
+        "THREATX | HYBRID QUANTUM-AI CYBER THREAT DETECTION "
+        "| SELF-VERIFICATION SYSTEM"
+    )
 
 
 # ==================================================
-# 7. URL SCANNER
+# 11. URL SCANNER
 # ==================================================
 
 elif page == "URL_SCANNER":
@@ -501,31 +805,36 @@ elif page == "URL_SCANNER":
 
     if submitted:
 
-        if not url.strip():
+        cleaned_url = url.strip()
+        parsed_url = urlparse(cleaned_url)
+
+        if not cleaned_url:
 
             st.error("PLEASE ENTER A URL.")
 
-        elif not (
-            url.strip().lower().startswith("http://")
-            or url.strip().lower().startswith("https://")
+        elif (
+            parsed_url.scheme.lower() not in ["http", "https"]
+            or not parsed_url.netloc
+            or not parsed_url.hostname
         ):
 
             st.error(
-                "ENTER A VALID URL BEGINNING WITH HTTP:// OR HTTPS://."
+                "ENTER A VALID URL BEGINNING WITH "
+                "HTTP:// OR HTTPS://."
             )
 
         else:
 
             record_request(
                 "URL SCAN",
-                url.strip()
+                cleaned_url
             )
 
     st.divider()
 
 
 # ==================================================
-# 8. DOCUMENT SCANNER
+# 12. DOCUMENT SCANNER
 # ==================================================
 
 elif page == "DOCUMENT_SCANNER":
@@ -554,11 +863,15 @@ elif page == "DOCUMENT_SCANNER":
 
         if uploaded_file.size > max_size:
 
-            st.error("FILE SIZE EXCEEDS THE 10 MB LIMIT.")
+            st.error(
+                "FILE SIZE EXCEEDS THE 10 MB LIMIT."
+            )
 
         else:
 
-            st.success("DOCUMENT UPLOADED SUCCESSFULLY!")
+            st.success(
+                "DOCUMENT UPLOADED SUCCESSFULLY!"
+            )
 
             col1, col2 = st.columns(2)
 
@@ -576,8 +889,6 @@ elif page == "DOCUMENT_SCANNER":
 
             st.write("**FILE TYPE:**", uploaded_file.type)
 
-            # TXT PREVIEW
-
             if uploaded_file.name.lower().endswith(".txt"):
 
                 st.subheader("DOCUMENT PREVIEW")
@@ -593,8 +904,6 @@ elif page == "DOCUMENT_SCANNER":
                     height=200,
                     disabled=True
                 )
-
-            # SUBMIT DOCUMENT
 
             if st.button(
                 "ANALYSE DOCUMENT",
@@ -614,7 +923,7 @@ elif page == "DOCUMENT_SCANNER":
 
 
 # ==================================================
-# 9. LOGIN LOG SCANNER
+# 13. LOGIN LOG SCANNER
 # ==================================================
 
 elif page == "LOGIN_LOG_SCANNER":
@@ -650,7 +959,9 @@ elif page == "LOGIN_LOG_SCANNER":
                 io.BytesIO(log_file.getvalue())
             )
 
-            st.success("CSV FILE UPLOADED SUCCESSFULLY!")
+            st.success(
+                "CSV FILE UPLOADED SUCCESSFULLY!"
+            )
 
             st.subheader("FILE INFORMATION")
 
@@ -708,7 +1019,7 @@ elif page == "LOGIN_LOG_SCANNER":
 
 
 # ==================================================
-# 10. THREAT ANALYSIS
+# 14. THREAT ANALYSIS
 # ==================================================
 
 elif page == "THREAT_ANALYSIS":
@@ -800,7 +1111,7 @@ elif page == "THREAT_ANALYSIS":
 
 
 # ==================================================
-# 11. VERIFICATION AND XAI
+# 15. VERIFICATION AND XAI
 # ==================================================
 
 elif page == "VERIFICATION_XAI":
@@ -885,7 +1196,10 @@ elif page == "VERIFICATION_XAI":
             {}
         )
 
-        if isinstance(feature_importance, dict) and feature_importance:
+        if (
+            isinstance(feature_importance, dict)
+            and feature_importance
+        ):
 
             feature_df = pd.DataFrame(
                 list(feature_importance.items()),
@@ -918,7 +1232,7 @@ elif page == "VERIFICATION_XAI":
 
 
 # ==================================================
-# 12. ABOUT THREATX
+# 16. ABOUT THREATX
 # ==================================================
 
 elif page == "ABOUT_THREATX":
@@ -1041,7 +1355,7 @@ elif page == "ABOUT_THREATX":
 
 
 # ==================================================
-# 13. INVALID PAGE FALLBACK
+# 17. INVALID PAGE FALLBACK
 # ==================================================
 
 else:
